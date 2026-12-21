@@ -1,0 +1,26 @@
+{
+  "name": "morphe-mcp",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Local MCP server for GitHub and reviewed Morphe patch releases",
+  "license": "MIT",
+  "type": "module",
+  "author": "AP-Dro1d",
+  "homepage": "https://github.com/AP-Dro1d/Morphe-Mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AP-Dro1d/Morphe-Mcp.git"
+  },
+  "bugs": "https://github.com/AP-Dro1d/Morphe-Mcp/issues",
+  "keywords": ["mcp", "mcp-server", "github", "morphe", "semantic-release"],
+  "engines": { "node": ">=24" },
+  "bin": { "morphe-mcp": "./server.mjs" },
+  "files": ["src/", "server.mjs", "setup.mjs", "review.mjs", "*.cmd", "docs/", "TOOLS.md", "SECURITY.md"],
+  "scripts": {
+    "start": "node server.mjs",
+    "setup": "node setup.mjs",
+    "doctor": "node setup.mjs --check",
+    "docs": "node scripts/tools.mjs",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,33 @@
+# Machine-specific credentials and MCP client settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.dpapi
+.npmrc
+.netrc
+.git-credentials
+credentials.json
+secrets.json
+.mcp.json
+mcp.json
+.github-paced-mcp/
+*.sqlite*
+*.db
+*.ok
+
+# Build, editor and OS files
+node_modules/
+coverage/
+*.log
+*.tgz
+*.zip
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
