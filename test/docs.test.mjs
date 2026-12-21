@@ -32,3 +32,19 @@ test('documentation links, section anchors and JSON examples are usable', () => 
     }
   }
 });
+
+test('both VS Code installers use the same pinned read-only command as the manual profile', () => {
+  const readme = read(join(root, 'README.md'));
+  const links = [...readme.matchAll(/\[!\[Install in VS Code[^\n]+?\]\((https:\/\/insiders\.vscode\.dev\/[^)]+)\)/g)]
+    .map(([, link]) => new URL(link).searchParams);
+  assert.deepEqual(links.map(link => link.get('quality')), [null, 'insiders']);
+  const profiles = [...readme.matchAll(/```json\n([\s\S]+?)\n```/g)].map(([, json]) => JSON.parse(json));
+  const pinned = profiles.find(profile => profile.mcpServers?.morphe.command === 'npx').mcpServers.morphe;
+  const archive = pinned.args[2];
+  assert.match(archive, /^https:\/\/github\.com\/AP-Dro1d\/Morphe-Mcp\/archive\/[0-9a-f]{40}\.tar\.gz$/);
+  assert.deepEqual(pinned.args, ['--yes', '--ignore-scripts', archive, '--read-only']);
+  for (const link of links) {
+    assert.equal(link.get('name'), 'morphe');
+    assert.deepEqual(JSON.parse(link.get('config')), {type: 'stdio', ...pinned});
+  }
+});

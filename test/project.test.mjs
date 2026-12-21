@@ -20,16 +20,19 @@ function put(root,path,content='sample'){
 }
 function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'MCP project tests '));
-  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  // Windows holds a lock on SQLite files until their connections close.
+  const cleanup = new DisposableStack();
+  t.after(() => cleanup.dispose());
+  cleanup.defer(() => rmSync(dir, {recursive:true, force:true, maxRetries:3}));
   const src=join(dir,'source'),remote=join(dir,'remote');
   for(const d of [src,remote]){
     put(d,'settings.gradle.kts');put(d,'patches/src/main/One.kt','class One');
     git(d,'init','--template=','-q','-b','dev');
   }
-  return {src,remote,dir};
+  return {src,remote,dir,cleanup};
 }
 function setup(t,mode='PRIVATE',count=400){
-  const {src,remote,dir}=fixture(t);
+  const {src,remote,dir,cleanup}=fixture(t);
   put(remote,'README.md','kept');
   put(remote,'patches/src/main/One.kt','old');
   put(remote,'patches/src/Example.kt','outdated');
@@ -55,6 +58,7 @@ function setup(t,mode='PRIVATE',count=400){
   put(src,'morphe-signing.key','fixture');put(src,'ignored.apk');put(src,'patches-bundle.json','local');
   const state=git(src,'status','--porcelain'),calls=[];
   const budget=new Budget(limits({}),dir);
+  cleanup.defer(() => budget.close());
   let time=1800000000000;
   const fake=async (cmd,args,opts)=>{
     time+=11000;
@@ -73,7 +77,7 @@ function setup(t,mode='PRIVATE',count=400){
   };
   const wire=makeTransport(budget,fake,()=>time);
   const project=createProject({env:{PACED_PROJECT:src,PACED_TARGET:slug},transport:wire,reviewDir:dir});
-  t.after(()=>{project.close();budget.close();});
+  cleanup.defer(() => project.close());
   const call=(name,args,ask)=>project.call('morphe_'+name,args,new AbortController().signal,ask);
   return {call,src,dir,remote,base,state,calls,budget,used:()=>budget.inspect(time).usedLastHour};
 }
@@ -163,13 +167,15 @@ test('blocks large files, potential private keys and sensitive Gradle entries lo
   s=openSnapshot(src);try{assert.match(s.blocked.join(' '),/accidental/);}finally{s.close();}
 });
 test('GitHub CLI quota headers pause every operation, including native pushes',async t=>{
-  const {dir}=fixture(t);const budget=new Budget(limits({}),dir);
+  const {dir,cleanup}=fixture(t);
+  const budget=new Budget(limits({}),dir);
+  cleanup.defer(() => budget.close());
   const stdout='HTTP/2.0 429 Too Many Requests\nRetry-After: 180\n\n{}';
   assert.equal(parseHTTP(stdout).status,429);let n=0;
   const wire=makeTransport(budget,async()=>{n++;throw {stdout};});
   await assert.rejects(wire.metadata(slug,dir),/180s/);
   await assert.rejects(wire.push([],dir),/cooldown/);
-  assert.equal(n,1);budget.close();
+  assert.equal(n,1);
 });
 test('user form accepts explicit approval only and binds round trips to one plan',async()=>{
   const out=[],f=createForms(x=>out.push(x)),signal=new AbortController().signal;

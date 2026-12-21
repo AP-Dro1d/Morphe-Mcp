@@ -12,9 +12,12 @@ import {childEnv,makeTransport} from '../src/network.mjs';
 const dummy='github_pat_'+'offline_'.repeat(5);
 const demo={PACED_GITHUB_TOKEN:dummy};
 const flags=['--owner-token','Demo'];
-function folder(t){
+function folder(t, beforeRemove = () => {}){
   const dir=mkdtempSync(join(tmpdir(),'paced-owner-'));
-  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  t.after(() => {
+    beforeRemove();
+    rmSync(dir, {recursive:true, force:true, maxRetries:3});
+  });
   return dir;
 }
 
@@ -38,7 +41,9 @@ test('Windows profile is resolved locally without a secret argument or alternate
 
 test('discovery uses a single paced owner-only GET per page and minimises returned fields',async t=>{
   const seen=[];
-  const client=createClient({...configure(flags,demo),folder:folder(t),clock:()=>1800000000000+seen.length*11000,
+  let client;
+  const home = folder(t, () => client?.close());
+  client=createClient({...configure(flags,demo),folder:home,clock:()=>1800000000000+seen.length*11000,
     send:async (url,token)=>{
       assert.equal(token,dummy);
       seen.push(url);
@@ -46,7 +51,6 @@ test('discovery uses a single paced owner-only GET per page and minimises return
       return {status:200,headers:next?{link:'<https://api.github.com/user/repos?page=2>; rel="next"'}:{},
         body:JSON.stringify([{full_name:next?'Demo/Private':'Demo/Public',private:next,description:'excluded'}])};
     }});
-  t.after(()=>client.close());
   const first=await client.call('list_repositories');
   assert.equal(first.nextPage,2);
   assert.equal(first.repositories[0].private,true);
@@ -62,10 +66,11 @@ test('discovery uses a single paced owner-only GET per page and minimises return
 
 test('discovery rejects other-owner results and general reads cannot change owner',async t=>{
   let sent=0;
-  const client=createClient({...configure(flags,demo),folder:folder(t),send:async()=>{
+  let client;
+  const home = folder(t, () => client?.close());
+  client=createClient({...configure(flags,demo),folder:home,send:async()=>{
     sent++;return {status:200,headers:{},body:JSON.stringify([{full_name:'Other/secret'}])};
   }});
-  t.after(()=>client.close());
   await assert.rejects(client.call('get_file_contents',{repository:'Other/repo'}),/outside/);
   await assert.rejects(client.call('list_repositories',{owner:'Other'}),/Invalid/);
   await assert.rejects(client.call('list_repositories',{page:0}),/Invalid/);
@@ -75,12 +80,13 @@ test('discovery rejects other-owner results and general reads cannot change owne
 });
 
 test('account mode reads new private repositories without entering names in a list',async t=>{
-  const client=createClient({...configure(flags,demo),folder:folder(t),send:async(url,token)=>{
+  let client;
+  const home = folder(t, () => client?.close());
+  client=createClient({...configure(flags,demo),folder:home,send:async(url,token)=>{
     assert.equal(url,'/repos/dEmo/newProject');
     assert.equal(token,dummy);
     return {status:200,headers:{},body:'{"private":true,"full_name":"Demo/newProject"}'};
   }});
-  t.after(()=>client.close());
   assert.equal((await client.call('get_repository',{repository:'dEmo/newProject'})).private,true);
 });
 

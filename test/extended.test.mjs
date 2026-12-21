@@ -23,9 +23,13 @@ const item={id:9,node_id:'node',number:1,full_name:slug,node:'a',login:'demo',ac
 const row={...item,content:{sha:hash},merged:true};
 const ok=x=>new Response(JSON.stringify(x),{status:200,headers:{'content-type':'application/json'}});
 const allow=async()=>true;
-function directory(t){
+function directory(t, beforeRemove = () => {}){
   const dir=mkdtempSync(join(tmpdir(),'mcp-v4-'));
-  t.after(()=>rmSync(dir,{recursive:true,force:true}));return dir;
+  t.after(() => {
+    beforeRemove();
+    rmSync(dir, {recursive:true, force:true, maxRetries:3});
+  });
+  return dir;
 }
 function simulator(t,handler,settings={}){
   const calls=[];let reserved=0,done=0;
@@ -238,10 +242,14 @@ test('first file on an empty repo defaulting to main is rejected',async t=>{
   assert.ok(x.calls.every(x=>x.method==='GET'));
 });
 test('rate limit feedback and database are shared between actions and native clients',async t=>{
-  const home=directory(t);let count=0;
+  let x, y, count = 0;
+  const home = directory(t, () => {
+    x?.close();
+    y?.close();
+  });
   const settings={owner,env,folder:home,fetcher:async()=>{count++;return new Response(null,{status:429,headers:{'retry-after':'240'}});}};
-  const x=extended(settings),y=apiClient(settings);
-  t.after(()=>{x.close();y.close();});
+  x = extended(settings);
+  y = apiClient(settings);
   await assert.rejects(x.call('get_repo',repo),/429/);
   assert.ok(y.budget.inspect(Date.now()).cooldownSeconds>=239);
   await assert.rejects(x.call('create_issue',{...repo,title:'abc'},undefined,allow),/cooldown/);

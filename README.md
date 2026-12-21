@@ -23,9 +23,36 @@ It runs locally over [Model Context Protocol](https://modelcontextprotocol.io/) 
 
 Install [Node.js 24 or newer](https://nodejs.org/en/download) and choose a client that can launch a local stdio server. A token, GitHub App and patch project are all optional.
 
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-007ACC?style=flat-square)](https://insiders.vscode.dev/redirect/mcp/install?name=morphe&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22--yes%22%2C%22--ignore-scripts%22%2C%22https%3A%2F%2Fgithub.com%2FAP-Dro1d%2FMorphe-Mcp%2Farchive%2Fe4699c31cd1b19151645a108ff45b83434a5faf3.tar.gz%22%2C%22--read-only%22%5D%7D)
+[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_Server-16825D?style=flat-square)](https://insiders.vscode.dev/redirect/mcp/install?name=morphe&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22--yes%22%2C%22--ignore-scripts%22%2C%22https%3A%2F%2Fgithub.com%2FAP-Dro1d%2FMorphe-Mcp%2Farchive%2Fe4699c31cd1b19151645a108ff45b83434a5faf3.tar.gz%22%2C%22--read-only%22%5D%7D&quality=insiders)
 [![Download source ZIP](https://img.shields.io/badge/Download-ZIP-24292f?style=flat-square&logo=github)](https://github.com/AP-Dro1d/Morphe-Mcp/archive/refs/heads/main.zip)
-[![Windows setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=flat-square)](#windows)
-[![Other MCP hosts](https://img.shields.io/badge/MCP-Client_guides-6441a5?style=flat-square)](#install-in-other-mcp-hosts)
+
+The VS Code buttons use `npx` to run the [pinned v4.0.0 source](https://github.com/AP-Dro1d/Morphe-Mcp/commit/e4699c31cd1b19151645a108ff45b83434a5faf3) in **read-only mode**. Review the command in VS Code before starting it. For a patch project or authenticated access, use the ZIP or clone below.
+
+<details>
+<summary>Use the same pinned version in another stdio client</summary>
+
+Set the command to `npx` and use the arguments below. This downloads a GitHub source archive on first use. Node.js and npm must be on your PATH.
+
+```json
+{
+  "mcpServers": {
+    "morphe": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--ignore-scripts",
+        "https://github.com/AP-Dro1d/Morphe-Mcp/archive/e4699c31cd1b19151645a108ff45b83434a5faf3.tar.gz",
+        "--read-only"
+      ]
+    }
+  }
+}
+```
+
+To upgrade a pinned installation, replace your server entry with the new version from this page.
+
+</details>
 
 ### Windows
 
@@ -46,7 +73,7 @@ The check starts a temporary server and verifies the MCP handshake, tool list, l
 
 ### Install in VS Code
 
-Run `node setup.mjs --read-only --client vscode`. In the Command Palette, choose **MCP: Open User Configuration** and merge the generated `servers.morphe` entry. Start the server from the editor and review the trust prompt.
+Use the [VS Code installer](https://insiders.vscode.dev/redirect/mcp/install?name=morphe&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22--yes%22%2C%22--ignore-scripts%22%2C%22https%3A%2F%2Fgithub.com%2FAP-Dro1d%2FMorphe-Mcp%2Farchive%2Fe4699c31cd1b19151645a108ff45b83434a5faf3.tar.gz%22%2C%22--read-only%22%5D%7D) for public browsing. For a local checkout, run `node setup.mjs --read-only --client vscode`. In the Command Palette, choose **MCP: Open User Configuration** and merge the generated `servers.morphe` entry. Start the server from the editor and review the trust prompt.
 
 <details>
 <summary>Manual VS Code configuration</summary>

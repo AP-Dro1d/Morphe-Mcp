@@ -29,3 +29,6 @@ jobs:
       - run: npm test
         env:
           GIT_ALLOW_PROTOCOL: file
+      - name: Verify the public npx installer
+        if: github.event_name == 'push' && github.repository == 'AP-Dro1d/Morphe-Mcp' && runner.os == 'Linux'
+        run: node scripts/check-installer.mjs
