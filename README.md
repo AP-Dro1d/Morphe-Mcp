@@ -8,8 +8,16 @@ Connect your AI assistant to GitHub. Read code, review pull requests, check fail
 
 ### 1. Get ready
 
-- Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/). Docker downloads Morphe MCP automatically.
-- [Create a fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new?name=Morphe+MCP&expires_in=30&contents=read). Choose your repositories and start with **Contents** set to **Read-only**. You can [add permissions](docs/authentication.md#repository-permissions) later.
+Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/). Then choose **one** GitHub token.
+
+| I want to… | Create a token | Prefilled permissions |
+| --- | --- | --- |
+| Browse code | [Read-only token](https://github.com/settings/personal-access-tokens/new?name=Morphe+MCP&expires_in=30&contents=read) | Read contents |
+| Upload Morphe patches | [Upload token](https://github.com/settings/personal-access-tokens/new?name=Morphe+MCP+Uploads&expires_in=30&contents=write&actions=read) | Read and write contents, read Actions |
+
+Choose **Only select repositories**, pick your repositories and click **Generate token**. Both links default to 30 days. You can [add permissions](docs/authentication.md#repository-permissions) later.
+
+**Publishing check runs?** [Create your preconfigured GitHub App](https://github.com/settings/apps/new?public=false&webhook_active=false&checks=write&issues=write&pull_requests=read&contents=read&statuses=read) and [connect it in Docker or Windows](docs/authentication.md#optional-github-app). You can skip this for browsing and uploads.
 
 ### 2. Paste this into VS Code
 

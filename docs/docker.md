@@ -66,6 +66,28 @@ On Windows, a host folder can look like `C:/Projects/my-patches`. Use a path sha
 
 Ask for `morphe_scan` and `morphe_compare` first. Inspect every deletion before uploading. A development upload mirrors `patches/` and `extensions/` to `dev`. Promotion to `main` needs a separate approval after testing. See [the release guide](releases.md).
 
+## Connect a GitHub App
+
+First [create and install your private App](authentication.md#optional-github-app). Keep your token prompt. In the [quick start](../README.md#quick-start), replace the `args` array with this one. Change `123456` to your numeric App ID and `/absolute/path/to/app.pem` to the full path of your downloaded key file.
+
+```json
+[
+  "run", "-i", "--rm",
+  "-e", "GITHUB_PERSONAL_ACCESS_TOKEN",
+  "-v", "morphe-mcp-data:/home/node/.github-paced-mcp",
+  "--mount", "type=bind,source=/absolute/path/to/app.pem,target=/run/secrets/morphe-app.pem,readonly",
+  "-e", "PACED_APP_ID=123456",
+  "-e", "PACED_APP_KEY_FILE=/run/secrets/morphe-app.pem",
+  "ghcr.io/ap-dro1d/morphe-mcp:latest"
+]
+```
+
+On Windows, use a path such as `C:/Users/YourName/Keys/app.pem`. Docker mounts just the key file as read-only. The container's `node` user needs to be able to read it. Keep the key private.
+
+If you already connected a patch folder, keep your existing array. Copy only the three lines for the key mount, `PACED_APP_ID` and `PACED_APP_KEY_FILE` just before the image name.
+
+Restart the server and [test the connection](authentication.md#connect-the-app).
+
 ## Troubleshooting
 
 | Problem | Try this |

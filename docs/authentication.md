@@ -28,8 +28,8 @@ Enter the project directory and destination. The project tools use GitHub CLI fo
 
 Use a single fine-grained personal access token (PAT) to discover your repositories, browse private content and upload to one configured project.
 
-1. Open [GitHub’s fine-grained token settings](https://github.com/settings/personal-access-tokens/new?name=Morphe+MCP&expires_in=30&contents=read). Choose your personal account as the resource owner.
-2. Start with **Only select repositories** and a short expiry. Select the repositories you need. Set the [permissions](#repository-permissions) for those operations.
+1. Choose a [read-only token](https://github.com/settings/personal-access-tokens/new?name=Morphe+MCP&expires_in=30&contents=read) for browsing code or an [upload token](https://github.com/settings/personal-access-tokens/new?name=Morphe+MCP+Uploads&expires_in=30&contents=write&actions=read) for Morphe patches. Both links set a 30-day expiry.
+2. Choose your personal account as the resource owner. Pick **Only select repositories**, select the repositories you need and review the [permissions](#repository-permissions).
 3. Generate the token. Keep it in your local credential store. Never include it in a command, chat message, screenshot or tracked file.
 4. On Windows run **`Setup-Token-Windows.cmd`**. On other systems run `node setup.mjs --owner-token YOUR-LOGIN` and follow the [client instructions](clients.md). Replace `YOUR-LOGIN` with your GitHub username.
 5. Omit the project to enable discovery only. To add a project, enter a full checkout and a matching destination such as `YOUR-LOGIN/my-patches`. Remove `PACED_REPOS` from this profile.
@@ -77,14 +77,15 @@ For a typical Morphe upload start with **Contents read/write** and **Actions rea
 
 ## Optional GitHub App
 
-Full mode uses your own App identity for check writes, installation discovery, installed repository searches, `ensure_issue_label` and `get_pr_statuses`.
+Your token is enough to browse code or upload patches with the right permissions. To [publish check runs](https://docs.github.com/en/rest/checks/runs), you also need a GitHub App. Morphe uses the App for installation discovery, installed repository searches, `ensure_issue_label` and `get_pr_statuses` too.
 
-1. [Register a private App](https://github.com/settings/apps/new?public=false&webhook_active=false). Choose a unique name, use your project URL as its homepage and choose **Only on this account**. Disable webhooks. This local setup needs no OAuth callback.
-2. Choose permissions for the operations you need. The complete App feature set uses the grants below.
-3. Create the App. Note the **numeric App ID**. The client ID is a different field.
-4. Generate a private key. Keep its PEM file outside this repository, your patch checkout and synced folders. Restrict access to your OS account.
-5. Choose **Install App**, select your account and install it on the desired repositories. A repository must be in the installation to use the App there.
-6. Run full setup again with the ID and local key path. Installation tokens are generated on demand.
+[**Create your preconfigured GitHub App**](https://github.com/settings/apps/new?public=false&webhook_active=false&checks=write&issues=write&pull_requests=read&contents=read&statuses=read)
+
+1. Give the App a unique name and enter your repository URL as the **Homepage URL**.
+2. Keep webhooks disabled and choose **Only on this account**. Review the permissions below. You can remove permissions for features you won't use.
+3. Click **Create GitHub App** and copy the numeric **App ID**. The **Client ID** is a different field.
+4. Click **Generate a private key**. Save the downloaded `.pem` file outside your repositories and synced folders. Restrict access to your OS account.
+5. Click **Install App**, choose your account and select only the repositories you need.
 
 | App repository permission | Level | Used for |
 | --- | --- | --- |
@@ -93,7 +94,19 @@ Full mode uses your own App identity for check writes, installation discovery, i
 | Pull requests, Contents, Commit statuses | Read | Batched PR check results |
 | Metadata | Read | Installation and repository information |
 
-The App acts under its own identity. Its permissions and repository selection are independent of your PAT. [Registration guide](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app) · [Private key management](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/managing-private-keys-for-github-apps) · [Check runs](https://docs.github.com/en/rest/checks/runs)
+The App has its own identity and repository access. Keep your personal token for the other tools. Never paste the private key into chat or your configuration.
+
+### Connect the App
+
+- **Docker** — [Add the App ID and mount the key file](docker.md#connect-a-github-app) in your VS Code configuration.
+- **Windows without Docker** — Install [Node.js 24 or newer](https://nodejs.org/en/download), [download the ZIP](https://github.com/AP-Dro1d/Morphe-Mcp/archive/refs/heads/main.zip) and extract it. Run **`Setup-Full-Windows.cmd`**. Enter the App ID, the path to your `.pem` file and your project details or GitHub login. Enter the token only in the hidden prompt. [Connect your client](clients.md).
+- **macOS or Linux without Docker** — Run `node setup.mjs --full` and follow the [full setup steps](#full-mode).
+
+Restart Morphe MCP and try this with a repository where you installed the App. This checks the connection without writing anything.
+
+> Use get_repo_installation_id for YOUR-LOGIN/YOUR-REPOSITORY.
+
+[GitHub App registration guide](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app) · [Private key management](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/managing-private-keys-for-github-apps)
 
 ## Local credential handling
 
