@@ -4,6 +4,14 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: macOS runner for the full Node.js test suite
+        type: choice
+        default: macos-26-intel
+        options:
+          - macos-26-intel
+          - macos-26
 
 permissions:
   contents: read
@@ -16,7 +24,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os:
+          - ubuntu-latest
+          - windows-latest
+          # The default ARM pool repeatedly timed out before assigning a runner.
+          - ${{ inputs.macos_runner || 'macos-26-intel' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
