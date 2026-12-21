@@ -6,21 +6,14 @@ Connect your AI assistant to GitHub. Read code, review pull requests, check fail
 
 ## Quick start
 
-### 1. Start Docker
+### 1. Get ready
 
-Install and open [Docker Desktop](https://www.docker.com/products/docker-desktop/). Run this once in a terminal to build Morphe MCP from the public source.
+- Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/). Docker downloads Morphe MCP automatically.
+- [Create a fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new?name=Morphe+MCP&expires_in=30&contents=read). Choose your repositories and start with **Contents** set to **Read-only**. You can [add permissions](docs/authentication.md#repository-permissions) later.
 
-```sh
-docker build -t ghcr.io/ap-dro1d/morphe-mcp:latest https://github.com/AP-Dro1d/Morphe-Mcp.git
-```
+### 2. Paste this into VS Code
 
-### 2. Create a GitHub token
-
-[Create a fine-grained token](https://github.com/settings/personal-access-tokens/new?name=Morphe+MCP&expires_in=30&contents=read). Select your repositories and give **Contents** read access to start. [Add permissions](docs/authentication.md#repository-permissions) only for features you need.
-
-### 3. Paste this into VS Code
-
-Open the Command Palette and choose **MCP: Open User Configuration**. Paste this into an empty `mcp.json`. If you already have servers, merge the new input and `morphe` entry.
+Press `Ctrl+Shift+P` (`Cmd+Shift+P` on Mac) and choose **MCP: Open User Configuration**. Paste this into an empty `mcp.json`. If you already have servers, merge the new input and `morphe` entry.
 
 ```json
 {
@@ -51,8 +44,10 @@ Open the Command Palette and choose **MCP: Open User Configuration**. Paste this
 
 Save the file and click **Start** above `morphe`. Enter your token **only in the password prompt**. Never paste it into chat or the file.
 
-### 4. Try it
+### 3. Try it
 
 > Use Morphe MCP to tell me my GitHub username and list my repositories.
 
-**Other setups** · [JSON with an outer `mcp` key](examples/mcp-wrapper.json) · [Connect a patch folder](docs/docker.md#connect-a-patch-folder) · [Cursor, Claude Desktop or Codex](docs/clients.md) · [Troubleshooting](docs/docker.md#troubleshooting)
+If your client expects an outer `mcp` key, [copy this version](examples/mcp-wrapper.json).
+
+[Connect a patch folder](docs/docker.md#connect-a-patch-folder) · [Cursor, Claude Desktop or Codex](docs/clients.md) · [Troubleshooting](docs/docker.md#troubleshooting)

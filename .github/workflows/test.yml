@@ -32,3 +32,22 @@ jobs:
       - name: Verify the public npx installer
         if: github.event_name == 'push' && github.repository == 'AP-Dro1d/Morphe-Mcp' && runner.os == 'Linux'
         run: node scripts/check-installer.mjs
+
+  public-install:
+    name: Test the published Docker image
+    if: github.event_name == 'push' && github.repository == 'AP-Dro1d/Morphe-Mcp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Pull and start the image without a registry login
+        run: |
+          export DOCKER_CONFIG="$(mktemp -d)"
+          docker pull ghcr.io/ap-dro1d/morphe-mcp:latest
+          node scripts/check-docker.mjs

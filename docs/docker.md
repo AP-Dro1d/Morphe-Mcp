@@ -18,7 +18,13 @@ Docker uses full mode with 122 tools. Your token controls access. Each general w
 
 ## Build or update
 
-Run this from any terminal with Docker running. The build uses the public Git repository. The image includes Node.js, Git and GitHub CLI.
+The quick start downloads the published image the first time it runs. For a newer version, stop the server, run the following command and start the server again.
+
+```sh
+docker pull ghcr.io/ap-dro1d/morphe-mcp:latest
+```
+
+If you prefer to build from the public Git repository or cannot reach the registry, run this instead. The image includes Node.js, Git and GitHub CLI.
 
 ```sh
 docker build --pull -t ghcr.io/ap-dro1d/morphe-mcp:latest https://github.com/AP-Dro1d/Morphe-Mcp.git
