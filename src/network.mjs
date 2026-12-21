@@ -6,7 +6,7 @@ const exec=promisify(execFile);
 
 export function childEnv(network=false,token) {
   const env={...process.env};
-  for(const key of Object.keys(env)) if(/^(?:GIT_(?:DIR|COMMON_DIR|INDEX_FILE|WORK_TREE|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|CONFIG.*|TRACE.*)|PACED_.*|GH_DEBUG)$/i.test(key)) delete env[key];
+  for(const key of Object.keys(env)) if(/^(?:GIT_(?:DIR|COMMON_DIR|INDEX_FILE|WORK_TREE|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|CONFIG.*|TRACE.*)|PACED_.*|GITHUB_PERSONAL_ACCESS_TOKEN|GH_DEBUG)$/i.test(key)) delete env[key];
   if(!network||token){
     for(const key of Object.keys(env)) if(/^(?:GH_TOKEN|GITHUB_TOKEN)$/i.test(key)) delete env[key];
   }

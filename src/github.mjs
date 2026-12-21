@@ -82,7 +82,7 @@ function validate(schema,args) {
 function request(path,token,signal) {
   // No redirect following, connection reuse, pagination, or automatic retries.
   return new Promise((resolve,reject)=>{
-    const headers={'User-Agent':'morphe-mcp/4.0','Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'};
+    const headers={'User-Agent':'morphe-mcp/4.1','Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'};
     if (token) headers.Authorization='Bearer '+token;
     const req=https.request({hostname:'api.github.com',port:443,method:'GET',path,headers,agent:false,signal},res=>{
       const result={status:res.statusCode,headers:res.headers,body:''};

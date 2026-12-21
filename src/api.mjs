@@ -64,7 +64,7 @@ export function apiClient({env,folder,fetcher=globalThis.fetch,clock=Date.now,ga
       guard(media?canDownload(u):u.origin==='https://api.github.com'&&path.startsWith('/')&&!path.includes('#'));
       for(let hop=0;hop<=4;hop++){
         const out=await paced(signal,async charge=>{
-          const headers={'User-Agent':'morphe-mcp/4.0',Accept:accept};
+          const headers={'User-Agent':'morphe-mcp/4.1',Accept:accept};
           if(!media&&hop===0){
             headers['X-GitHub-Api-Version']='2026-03-10';
             if(auth)headers.Authorization='Bearer '+auth;

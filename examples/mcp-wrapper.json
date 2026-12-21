@@ -1,0 +1,26 @@
+{
+  "mcp": {
+    "inputs": [
+      {
+        "type": "promptString",
+        "id": "github_token",
+        "description": "GitHub fine-grained personal access token",
+        "password": true
+      }
+    ],
+    "servers": {
+      "morphe": {
+        "command": "docker",
+        "args": [
+          "run", "-i", "--rm",
+          "-e", "GITHUB_PERSONAL_ACCESS_TOKEN",
+          "-v", "morphe-mcp-data:/home/node/.github-paced-mcp",
+          "ghcr.io/ap-dro1d/morphe-mcp:latest"
+        ],
+        "env": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_token}"
+        }
+      }
+    }
+  }
+}

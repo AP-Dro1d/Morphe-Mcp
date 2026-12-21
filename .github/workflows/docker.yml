@@ -1,0 +1,85 @@
+name: Docker
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - .github/workflows/docker.yml
+      - package.json
+      - server.mjs
+      - src/**
+      - scripts/check-docker.mjs
+      - examples/*.json
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - .github/workflows/docker.yml
+      - package.json
+      - server.mjs
+      - src/**
+      - scripts/check-docker.mjs
+      - examples/*.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/ap-dro1d/morphe-mcp
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm test
+        env:
+          GIT_ALLOW_PROTOCOL: file
+      - run: docker build -t "$IMAGE:latest" .
+      - run: node scripts/check-docker.mjs
+
+  publish:
+    needs: test
+    if: github.repository == 'AP-Dro1d/Morphe-Mcp' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: publish-morphe-mcp
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Sign in to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Publish amd64 and arm64 images
+        run: |
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$IMAGE:$GITHUB_SHA" --tag "$IMAGE:latest" --push .
+          docker buildx imagetools inspect "$IMAGE:$GITHUB_SHA"
+      - name: Check anonymous access
+        run: |
+          if docker --config "$(mktemp -d)" pull "$IMAGE:latest"; then
+            echo "Anonymous pull succeeded." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Anonymous pull failed. Check package visibility. The local Docker build works independently."
+          fi

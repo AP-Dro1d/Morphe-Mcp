@@ -64,6 +64,22 @@ export function configure(argv,source,read=owner=>windowsCredential(owner,false)
     }
     return {env: publicEnv, full: false};
   }
+  if (args[0] === '--github-token') {
+    if (args.length !== 1) throw new Notice('Use --github-token alone. Set project options in the environment.');
+    const token = env.GITHUB_PERSONAL_ACCESS_TOKEN?.trim();
+    if (!/^github_pat_[a-zA-Z0-9_]{20,}$/.test(token || '')) {
+      throw new Notice('Set GITHUB_PERSONAL_ACCESS_TOKEN to a fine-grained GitHub personal access token.');
+    }
+    if (env.PACED_REPOS !== undefined || env.PACED_GITHUB_TOKEN !== undefined) {
+      throw new Notice('Remove PACED_REPOS and PACED_GITHUB_TOKEN when using --github-token.');
+    }
+    if (!!env.PACED_PROJECT !== !!env.PACED_TARGET) {
+      throw new Notice('Configure PACED_PROJECT and PACED_TARGET together.');
+    }
+    env.PACED_GITHUB_TOKEN = token;
+    delete env.GITHUB_PERSONAL_ACCESS_TOKEN;
+    return {env, full: true, autoOwner: true};
+  }
   const full=args[0]==='--full';
   if(full)args.shift();
   if(full&&args[0]==='--app'){
