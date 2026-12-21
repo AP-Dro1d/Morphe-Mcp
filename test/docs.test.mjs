@@ -34,7 +34,7 @@ test('documentation links, section anchors and JSON examples are usable', () => 
 });
 
 test('both VS Code installers use the same pinned read-only command as the manual profile', () => {
-  const readme = read(join(root, 'README.md'));
+  const readme = read(join(root, 'docs/local.md'));
   const links = [...readme.matchAll(/\[!\[Install in VS Code[^\n]+?\]\((https:\/\/insiders\.vscode\.dev\/[^)]+)\)/g)]
     .map(([, link]) => new URL(link).searchParams);
   assert.deepEqual(links.map(link => link.get('quality')), [null, 'insiders']);
@@ -47,4 +47,10 @@ test('both VS Code installers use the same pinned read-only command as the manua
     assert.equal(link.get('name'), 'morphe');
     assert.deepEqual(JSON.parse(link.get('config')), {type: 'stdio', ...pinned});
   }
+});
+
+test('the quick start uses the exact Docker configuration exercised by CI', () => {
+  const readme = read(join(root, 'README.md'));
+  const json = readme.match(/```json\n([\s\S]+?)\n```/);
+  assert.deepEqual(JSON.parse(json[1]), JSON.parse(read(join(root, 'examples/vscode.mcp.json'))));
 });

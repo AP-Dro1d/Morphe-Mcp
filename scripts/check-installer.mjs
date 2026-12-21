@@ -1,11 +1,11 @@
-// Optional online smoke test. Use the exact public archive advertised in the README.
+// Optional online smoke test. Use the exact public archive advertised in the Node.js guide.
 import {readFileSync, mkdtempSync, rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 
-const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const readme = readFileSync(new URL('../docs/local.md', import.meta.url), 'utf8');
 const archive = readme.match(/https:\/\/github\.com\/AP-Dro1d\/Morphe-Mcp\/archive\/[0-9a-f]{40}\.tar\.gz/);
 assert.ok(archive, 'Missing pinned archive URL');
 const home = mkdtempSync(join(tmpdir(), 'morphe-installer-'));

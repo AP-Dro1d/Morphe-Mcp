@@ -1,6 +1,6 @@
 # Review and release a Morphe project
 
-[Setup](../README.md#connect-a-morphe-project) · [Project tools](../TOOLS.md#morphe-project) · [Permissions](authentication.md#repository-permissions)
+[Setup](local.md#connect-a-morphe-project) · [Project tools](../TOOLS.md#morphe-project) · [Permissions](authentication.md#repository-permissions)
 
 Use a complete local checkout of your patch project and your own [Morphe template repository](https://github.com/MorpheApp/morphe-patches-template) with both `dev` and `main`. Configure one project root and destination. Keep the server running during each review. Check your Git author name and email, especially before a public push.
 

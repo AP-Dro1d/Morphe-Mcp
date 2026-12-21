@@ -15,6 +15,12 @@ Include the affected version or commit, platform, client, setup mode, observed b
 - Never put a PAT, private key or Actions secret value in tool arguments. Review files yourself before uploading. Automated checks cover only some formats.
 - If a request times out, check the live destination before retrying. A completed write may be followed by a failed read.
 
+## Docker
+
+Use the [prompted Docker configuration](examples/vscode.mcp.json) on a trusted machine. A masked prompt keeps a token out of the file and command arguments. A Docker administrator can still see the runtime environment. No token is needed during the image build.
+
+The image runs as the non-root Node user. The example uses a persistent volume called `morphe-mcp-data`. This keeps cooldowns, reviews and downloads across restarts. Mount only the complete project you intend to share, read-only. Do not mount your home directory or Docker socket.
+
 ## Local storage
 
 | Location | What to protect |

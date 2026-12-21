@@ -4,6 +4,10 @@
 
 Choose the smallest grant that covers your work. Anyone with a copy of a token can use its permissions independently of Morphe MCP’s confirmations.
 
+## Docker
+
+The [Docker quick start](../README.md#quick-start) needs just one fine-grained token. Select your own account as resource owner. Docker uses the `GITHUB_PERSONAL_ACCESS_TOKEN` environment variable and asks GitHub for your login before serving remote requests. The rest of this page explains permissions, optional App access and the native Node.js profiles.
+
 ## Compact mode
 
 **Public browsing** only needs `node setup.mjs --read-only`. The generated server command ignores inherited project and credential settings. Existing repository filters and lower rate limits still apply.

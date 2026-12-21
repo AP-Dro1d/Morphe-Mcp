@@ -4,6 +4,10 @@
 
 Morphe MCP is a local process. Your client starts it with Node.js and communicates through standard input and output. There is no hosted endpoint, port or browser connector. Keep the extracted server folder in a permanent location separate from your patches.
 
+## Docker
+
+For the single token prompt, use the [Docker quick start](../README.md#quick-start). If your client expects a top-level `mcp` section, copy the [wrapped example](../examples/mcp-wrapper.json). The rest of this guide covers direct Node.js installs.
+
 ## Generate your settings
 
 Run the commands in the directory containing `setup.mjs`. Start with the offline check, then choose a profile.
@@ -20,7 +24,7 @@ node setup.mjs --help
 | Personal account using a client secret | `node setup.mjs --owner-token YOUR-LOGIN` |
 | Full GitHub tools | `node setup.mjs --full` |
 
-The interactive wizard asks for a project and optional account details. Choose the matching [Windows launcher](../README.md#windows) for a hidden token prompt. Windows users can also generate a client-managed profile with `--owner-token YOUR-LOGIN`.
+The interactive wizard asks for a project and optional account details. Choose the matching [Windows launcher](local.md#windows) for a hidden token prompt. Windows users can also generate a client-managed profile with `--owner-token YOUR-LOGIN`.
 
 To generate one configuration without questions, add `--client vscode`, `--client cursor`, `--client claude` or `--client codex`. Supply any folder and repository together. For example, replace the login, folder and destination below to print a full profile for VS Code.
 
@@ -37,7 +41,7 @@ Setup prints the absolute paths to the running Node executable and the server sc
 1. Generate the profile using `node setup.mjs --read-only --client vscode` or copy the VS Code block from the wizard.
 2. Open the Command Palette and run **MCP: Open User Configuration**. Merge `servers.morphe`. If the profile includes `inputs`, merge those too.
 3. Start the server and review its command before trusting it. When the profile uses an external token, enter it only into the local masked input.
-4. In chat, enable the relevant tools and try the [verification prompt](../README.md#verify-the-connection).
+4. In chat, enable the relevant tools and try the [verification prompt](local.md#verify-the-connection).
 
 Use the editor-managed user configuration for secret prompts. [VS Code MCP configuration](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
 
@@ -75,6 +79,7 @@ Use `node server.mjs --help` for argument order. A bare `node server.mjs` reads 
 
 | Server option | Effect |
 | --- | --- |
+| `--github-token` | Docker default. Uses `GITHUB_PERSONAL_ACCESS_TOKEN`, verifies the owner on the first online call and enables confirmed writes. Use alone. |
 | `--read-only` | Public compact tools. Use alone. Ignores inherited project and authentication settings. |
 | `--project PATH --repo OWNER/REPO` | Enable the eight project tools for one absolute root and destination. |
 | `--owner-token LOGIN` | Personal mode using a fine-grained PAT from the process environment. |
@@ -105,7 +110,7 @@ Use `node server.mjs --help` for argument order. A bare `node server.mjs` reads 
 | 401, 403 or 404 | Check the active login, token expiry, repository selection, App installation, branch rules and rate status. A private repo without access may report 404. |
 | Client reports a timeout | Check `rate_status`. Requests are paced and a form can wait three minutes. Allow at least 300 seconds for long calls where supported. Check GitHub before retrying a write. |
 | Large response returns a path | Full mode saves JSON over 450,000 bytes and downloads under `~/.github-paced-mcp/downloads`. The path belongs to the server machine. |
-| A tool is unavailable | Check the [mode table](../README.md#setup-modes), `tools/list`, client tool limits and [App requirements](authentication.md#optional-github-app). |
+| A tool is unavailable | Check the [mode table](local.md#setup-modes), `tools/list`, client tool limits and [App requirements](authentication.md#optional-github-app). |
 
 ## Update or remove
 

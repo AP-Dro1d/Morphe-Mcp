@@ -11,6 +11,17 @@ npm test
 
 The offline suite uses temporary repositories, fake GitHub responses and simulated confirmations. It covers MCP startup, tool schemas, throttling, owner restrictions, large uploads and promotion checks. Two tests use POSIX shell fixtures and skip on Windows. For a focused run, use a command such as `node --test test/setup.test.mjs`.
 
+## Check Docker locally
+
+With Docker running, build the image and exercise its JSON-RPC interface without a real token.
+
+```sh
+docker build -t ghcr.io/ap-dro1d/morphe-mcp:latest .
+node scripts/check-docker.mjs
+```
+
+The container tests use a temporary volume and disable the container network. The [Docker workflow](.github/workflows/docker.yml) runs them before publishing on changes to the runtime on `main`. Pull requests can test the image without pushing a package.
+
 ## Source map
 
 | Location | Responsibility |
